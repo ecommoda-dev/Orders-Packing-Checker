@@ -4,14 +4,14 @@
 
 > 🗑️ **18-11-2026 — الواجهة المستقلة (`index.html`) اتحذفت بقرار أحمد.** الريبو بقى **Worker فقط**، والواجهة الوحيدة `Orders-Packing-Checker.html` في `Warehouse-Operations-Center`. رابط GitHub Pages القديم بيدّي `404` **بلا إعادة توجيه**، ومفيش نقطة رجوع مستقلة. ⚠️ أي ذكر تحت لـ«الواجهة المستقلة» / `index.html` / «نقطة رجوع» / «مجمّدة» بيوصف الوضع **قبل الحذف** (تاريخي) — وأي تعديل واجهة بيتعمل في الهب بس.
 
-![version](https://img.shields.io/badge/version-v2.11.0-blue)
+![version](https://img.shields.io/badge/version-v2.12.0-blue)
 
 **بتعمل إيه:** بتعرض للموظف **طابور الأوردرات الجاهزة للتغليف** تحت مربعات
 الإدخال، وبيسكن باركود الأوردر (أو **تراكينج بوسطة**، أو بيدخّل الرقم بإيده)،
 الأداة بتجيب منتجاته من Shopify، بيشيّك عليها قطعة قطعة، وبتسجّل التغليف على
 الأوردر (ميتافيلد + tag + **ميتافيلد عهدة الطرد** + D1).
 **مين بيستخدمها:** المخزن (التغليف)
-**الإصدار:** Worker `v2.11.0` · الواجهة `v2.6.2` · `MIN_WORKER_VERSION = 2.4.0`   ← الاتنين مستقلين، طبيعي يختلفوا
+**الإصدار:** Worker `v2.12.0` · الواجهة `v2.6.2` · `MIN_WORKER_VERSION = 2.4.0`   ← الاتنين مستقلين، طبيعي يختلفوا
 
 > 🔗 **من v2.2.0 الأداة دي بقت مدموجة مع «أوردرات جاهزة للتغليف»** (`Ready-to-Pack`).
 > التفاصيل في قسم «الدمج» تحت — **اقراه قبل أي تعديل على الطابور أو على تصنيف S2.**
@@ -1044,7 +1044,7 @@ function resolveAuthTool(appId) {
   10 صفحات؛ أي بقايا (أو `exchangeLineItems` أكتر من 50) بترجع `truncated:true`
   والواجهة بتعرض بانر. **ممنوع** الرجوع لـ `first: 50` بلا تصفيح — البصمة
   بتتحسب على القايمة، فالقصّ الصامت = كشف تغيير غلط.
-- **حقول مهجورة في الاستعلام (متحقَّق منها على schema 2026-01 يوم 03-09-2026):**
+- **حقول مهجورة في الاستعلام (متحقَّق منها على schema 2026-01 يوم 03-09-2026، واتفحصت تاني على 2026-10 يوم 27-12-2026 — لسه شغّالة):**
   `LineItem.fulfillableQuantity` · `ProductVariant.image` · `Product.featuredImage`
   كلهم `deprecated` بس شغّالين. **متستبدلهمش كتنضيف** — البدائل
   (`FulfillmentOrderLineItem.remainingQuantity` · `media` · `featuredMedia`) بتغيّر
@@ -1157,12 +1157,14 @@ git show de52336:Index-v1.1.3.html
 |---|---|
 | ecommoda-worker-builder | v3.7.1 (Step 7-ج — الحارس الديناميكي لقيم اللوج) |
 | ecommoda-html-builder | v6.3.0 |
-| ecommoda-constants | v3.1.0 |
+| ecommoda-constants | v6.5.0 (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | ecommoda-order-lifecycle | v1.8.0 (§WHEREABOUTS — راجع بند مفتوح تحت) |
-| shopify-graphql-helper | v1.0.0 |
+| shopify-graphql-helper | v3.4.0 (§1B ترقية 2026-10 فقط — باقي البنود ماتراجعتش) |
 | bosta-api-helper | — (خارج نظام الإصدارات) |
 
-آخر مطابقة: 24-09-2026 · `index.js` v2.7.2 · `index.html` v2.6.2
+آخر مطابقة: 27-12-2026 · `index.js` v2.12.0 · `index.html` v2.6.2
+
+🟡 حقول deprecated متسابة عن قصد (شغّالة على 2026-10): `ProductVariant.barcode` (`LI_FIELDS`/`RETURN_FIELDS` ~839/~862 · `PICK_LI_FIELDS`/`PICK_RETURN_FIELDS` ~1830/~1847 — بيرجّع أول باركود بس) · `LineItem.fulfillableQuantity` · `ProductVariant.image` · `Product.featuredImage`. الهجرة مش شرط للـ bump.
 
 > ✅ **فحص Step 9 الآلي اتنفّذ على الملف النهائي** (05-09-2026) — كل البنود
 > عدّت: سلّم z-index (login 500 · modals 600 · toast 9999 · محتوى ≤ 210) ·
@@ -1311,6 +1313,8 @@ git show de52336:Index-v1.1.3.html
   الصنف لسه بتتحجب، والهب (`pack.min = 2.8.0`) بيولّع «Worker التغليف نسخة قديمة».
 
 ---
+
+آخر تحديث: 27-12-2026 — v2.12.0 (Shopify Admin API `2026-01` → `2026-10` — رقم الإصدار بس)
 
 آخر تحديث: 05-11-2026 — v2.11.0 (§PICK — `POST get_pick_manifest`: بنود مجموعة أوردرات لمانفست التجهيز في الهب. قراءة بحتة. Promote للمانفست بس)
 
