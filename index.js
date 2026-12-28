@@ -1,9 +1,19 @@
 // ══════════════════════════════════════════════════════════════
 // §CONSTANTS
-// Pack Checker Worker — EcomModa  v2.8.0
+// Pack Checker Worker — EcomModa  v2.12.0
 // Tool: pack_checker | Endpoints: get_order, complete_pack, get_ready_orders,
 //                                 get_pick_manifest, diag, get_config
-// skills: worker-builder v3.7.1 · html-builder v6.3.0 · constants v3.1.0 · order-lifecycle v1.8.0 · shopify-graphql-helper v1.0.0 · bosta-api-helper — 24-09-2026
+// skills: worker-builder v3.7.1 · html-builder v6.3.0 · constants v6.5.0 · order-lifecycle v1.8.0 · shopify-graphql-helper v3.4.0 · bosta-api-helper — 27-12-2026
+//
+// CHANGELOG v2.12.0 (27-12-2026):
+//   - Shopify Admin API 2026-01 → 2026-10 — رقم الإصدار في URL الـ shopifyGQL بس
+//     (`ecommoda-constants` §1 · `shopify-graphql-helper` v3.4.0 §1B). 13 مستند GraphQL
+//     اتفحصوا على سكيما 2026-10 — كلهم سليمين، وفلتري الطابور
+//     (`manual_status:Ready` · `status_2_r_e:Ready`) اتجرّبوا قراءة حية على 2026-10.
+//   - مفيش gate على UNFULFILLED (الموجود `=== 'FULFILLED'` لـ isRepeatAttempt بس) —
+//     FULFILLMENT_NOT_REQUIRED مايغيّرش سلوك. صفر تغيير منطق.
+//   - 🟡 `ProductVariant.barcode` · `LineItem.fulfillableQuantity` · `ProductVariant.image` ·
+//     `Product.featuredImage` deprecated بس شغّالين على 2026-10 — متسابين عن قصد.
 //
 // CHANGELOG v2.11.0:
 //   - 🆕 `POST ?action=get_pick_manifest` — بنود مجموعة أوردرات من الطابور
@@ -249,7 +259,7 @@
 // ══════════════════════════════════════════════════════════════
 
 const TOOL_NAME      = 'pack_checker';
-const WORKER_VERSION = '2.11.0';
+const WORKER_VERSION = '2.12.0';
 
 // ─── §CONSTANTS::authApps — مين مسموح له يسجّل دخوله على الـ Worker ده ───
 //
@@ -764,7 +774,7 @@ async function shopifyGQL(env, token, query, variables = {}, opName = 'shopify')
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     let resp, text;
     try {
-      resp = await fetch(`https://${env.SHOP_DOMAIN}/admin/api/2026-01/graphql.json`, {
+      resp = await fetch(`https://${env.SHOP_DOMAIN}/admin/api/2026-10/graphql.json`, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': token },
         body:    JSON.stringify({ query, variables }),
@@ -814,7 +824,7 @@ async function shopifyGQL(env, token, query, variables = {}, opName = 'shopify')
 // كـ truncated في الرد بدل ما تعدّي بصمت — الـ fingerprint نفسه بيتحسب
 // على القايمة، فالقصّ الصامت كان معناه كشف تغيير غلط.
 // ⚠️ fulfillableQuantity · ProductVariant.image · Product.featuredImage كلهم
-// معلَّمين deprecated في schema شوبيفاي (2026-01) — لسه شغّالين، وfulfillableQuantity
+// معلَّمين deprecated في schema شوبيفاي (2026-01 و2026-10) — لسه شغّالين، وfulfillableQuantity
 // تحديدًا هو مصدر الحقيقة المعتمد للأداة (راجع CLAUDE.md). أي استبدال ليهم
 // (remainingQuantity / media / featuredMedia) تغيير سلوك مش تنضيف — يتعمل لوحده.
 const LI_FIELDS = `
