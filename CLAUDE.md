@@ -1156,7 +1156,7 @@ git show de52336:Index-v1.1.3.html
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
 | ecommoda-worker-builder | v4.6.1 |
-| ecommoda-html-builder | v6.3.0 |
+| ecommoda-html-builder | v10.7.0 (واجهة الهب `Orders-Packing-Checker.html` — هب v1.119.0 · 28-12-2026) |
 | ecommoda-constants | v6.5.0 (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | ecommoda-order-lifecycle | v1.8.0 (§WHEREABOUTS — راجع بند مفتوح تحت) |
 | shopify-graphql-helper | v3.4.0 (§1B ترقية 2026-10 فقط — باقي البنود ماتراجعتش) |
