@@ -4,14 +4,14 @@
 
 > 🗑️ **18-11-2026 — الواجهة المستقلة (`index.html`) اتحذفت بقرار أحمد.** الريبو بقى **Worker فقط**، والواجهة الوحيدة `Orders-Packing-Checker.html` في `Warehouse-Operations-Center`. رابط GitHub Pages القديم بيدّي `404` **بلا إعادة توجيه**، ومفيش نقطة رجوع مستقلة. ⚠️ أي ذكر تحت لـ«الواجهة المستقلة» / `index.html` / «نقطة رجوع» / «مجمّدة» بيوصف الوضع **قبل الحذف** (تاريخي) — وأي تعديل واجهة بيتعمل في الهب بس.
 
-![version](https://img.shields.io/badge/version-v2.12.0-blue)
+![version](https://img.shields.io/badge/version-v2.13.0-blue)
 
 **بتعمل إيه:** بتعرض للموظف **طابور الأوردرات الجاهزة للتغليف** تحت مربعات
 الإدخال، وبيسكن باركود الأوردر (أو **تراكينج بوسطة**، أو بيدخّل الرقم بإيده)،
 الأداة بتجيب منتجاته من Shopify، بيشيّك عليها قطعة قطعة، وبتسجّل التغليف على
 الأوردر (ميتافيلد + tag + **ميتافيلد عهدة الطرد** + D1).
 **مين بيستخدمها:** المخزن (التغليف)
-**الإصدار:** Worker `v2.12.0` · الواجهة `v2.6.2` · `MIN_WORKER_VERSION = 2.4.0`   ← الاتنين مستقلين، طبيعي يختلفوا
+**الإصدار:** Worker `v2.13.0` · الواجهة `v2.6.2` · `MIN_WORKER_VERSION = 2.4.0`   ← الاتنين مستقلين، طبيعي يختلفوا
 
 > 🔗 **من v2.2.0 الأداة دي بقت مدموجة مع «أوردرات جاهزة للتغليف»** (`Ready-to-Pack`).
 > التفاصيل في قسم «الدمج» تحت — **اقراه قبل أي تعديل على الطابور أو على تصنيف S2.**
@@ -32,10 +32,10 @@
 | `complete_pack` | **بيقرا الأوردر من شوبيفاي الأول** (v2.1.0)، يحسب المرحلة بنفسه، يتحقق من حارس «اتغلّف قبل كده» **ومن الأهلية (v2.6.0)**، وبعدين يكتب `s1/s2_packed_by` + `s1/s2_packing_date_time` + tag `S1=Packed`/`S2=Packed` **+ `package_whereabouts_s1`/`_s2` = `Warehouse` (v2.7.0 · §WHEREABOUTS)** ويسجّل في D1. بيرجّع `status` (`success`/`warning`/`error`) + `actions[]` + `logged` + `packageWhereabouts`، أو **`409` + `conflict: true`** لو الأوردر اتغلّف بالفعل، أو **`409` + `blocked: true`** لو الأهلية رفضت. بيقبل `eligibilityAck` اختياري |
 | `get_ready_orders` | **(v2.2.0)** طابور «جاهز للتغليف»: أوردرات S1 + S2 حالتها `Ready` واتطبعت ولسه ما اتغلّفتش، مرتّبة بتاريخ الإنشاء تنازليًا. **قراءة بحتة** — مفيش أي ميوتيشن ولا كتابة D1. بيرجّع `partial` + `s2Failed` + `s2Truncated`. **من v2.3.0** بيرجّع كمان `zone` من `custom.zone` |
 | `get_pick_manifest` | **(v2.11.0 · POST)** بنود مجموعة أوردرات من الطابور لـ«مانفست التجهيز» في الهب. الجسم `{ orders: [{ id, type: 'S1'\|'S2' }] }` (حد أقصى `PICK_MAX_ORDERS` = 40). بيرجّع `orders[]` (بنودها) + `skipped[]` (مبقاش جاهز: ملغي/حالة اتغيّرت/ما اتطبعش/اتغلّف/مفيش بنود) + `failed[]` + `truncated[]`. **قراءة بحتة** — صفر ميوتيشن وصفر D1 وصفر `type` جديد. راجع §PICK |
-| `diag` | فحص ذاتي بدون أي كتابة (متغيّرات · Origin · D1 · صلاحيات تطبيق شوبيفاي) — **مابيرجّعش قيمة أي سر** |
+| `diag` | فحص ذاتي بدون أي كتابة (متغيّرات · Origin · D1 · صلاحيات تطبيق شوبيفاي · **من v2.13.0:** اسم الـ Custom App + `شوبيفاي API version` المطلوب/الفعلي + سطرين ℹ️ `throttleStatus` و`actualQueryCost`) — **مابيرجّعش قيمة أي سر**. نفس شكل المصفوفة؛ `ok` الإجمالية بتتجاهل سطور المعلومة |
 | `get_config` | `WORKER_VERSION` — الواجهة بتقارنه بـ `MIN_WORKER_VERSION` |
 | `check_employee` · `register_pin` · `verify_employee` · `log_logout` · `get_employees` | البلوك المشترك للدخول — للأداة المستقلة بس. **v2.5.0 كانت بتقبل `appId`** اختياري عشان الهب يسجّل دخوله هنا؛ **اتشال في v2.7.3** — الهب بقى ليه Worker دخول مستقل بتاعه، فالـ Worker ده رجع يخدم واجهة واحدة (§«appId في الدخول والخروج» تحت) |
-| `get_logs` · `get_logs_count` · `get_logs_export` | سجل العمليات — فلترة server-side بقوايم + `dateFrom`/`dateTo` |
+| `get_logs` · `get_logs_count` · `get_logs_export` | سجل العمليات — فلترة server-side بقوايم + `dateFrom`/`dateTo`. **من v2.13.0** `get_logs` بيقبل `sortBy` (`date` · `time` · `employee` · `orderName` · `type` · `result`) و`sortDir` (`asc`/`desc`) — قايمة بيضاء مقفولة، أي قيمة تانية بترجع للافتراضي `timestamp DESC, id DESC` (نفس الترتيب القديم + كاسر تعادل). `limit`/`offset` غير الرقمية بترجع لـ100/0. العدّ والتصدير بيتجاهلوا الترتيب عن قصد |
 | `GET ?action=get_done_counts` | **(v2.9.0)** «اللي خلص النهارده / أمس» جاهز: أوردرات **مميزة** لكل يوم قاهرة (محسوب بـ Intl على Africa/Cairo — يتبع التوقيت الصيفي، من 2.9.1) في SQL واحد — `{ today, yesterday, counts:{today,yesterday} }`. التعريف: `type = packed`. قراءة بحتة، والهب (§HOME-DONE) بيقراه ولو مش موجود بيرجع لتصفيح `get_logs` |
 
 ## D1
@@ -1155,14 +1155,14 @@ git show de52336:Index-v1.1.3.html
 
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
-| ecommoda-worker-builder | v3.7.1 (Step 7-ج — الحارس الديناميكي لقيم اللوج) |
+| ecommoda-worker-builder | v4.6.1 |
 | ecommoda-html-builder | v6.3.0 |
 | ecommoda-constants | v6.5.0 (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | ecommoda-order-lifecycle | v1.8.0 (§WHEREABOUTS — راجع بند مفتوح تحت) |
 | shopify-graphql-helper | v3.4.0 (§1B ترقية 2026-10 فقط — باقي البنود ماتراجعتش) |
 | bosta-api-helper | — (خارج نظام الإصدارات) |
 
-آخر مطابقة: 27-12-2026 · `index.js` v2.12.0 · `index.html` v2.6.2
+آخر مطابقة: 28-12-2026 · `index.js` v2.13.0 · `index.html` v2.6.2
 
 🟡 حقول deprecated متسابة عن قصد (شغّالة على 2026-10): `ProductVariant.barcode` (`LI_FIELDS`/`RETURN_FIELDS` ~839/~862 · `PICK_LI_FIELDS`/`PICK_RETURN_FIELDS` ~1830/~1847 — بيرجّع أول باركود بس) · `LineItem.fulfillableQuantity` · `ProductVariant.image` · `Product.featuredImage`. الهجرة مش شرط للـ bump.
 
@@ -1313,6 +1313,8 @@ git show de52336:Index-v1.1.3.html
   الصنف لسه بتتحجب، والهب (`pack.min = 2.8.0`) بيولّع «Worker التغليف نسخة قديمة».
 
 ---
+
+آخر تحديث: 28-12-2026 — v2.13.0 (worker-builder v4.6.1 — حراسة `limit`/`offset` · ترتيب `get_logs` بقايمة بيضاء + كاسر تعادل · التشيك v3.2 · `OAUTH_MAX_ATTEMPTS` · حارس السر بـ `typeof` · `extensions.cost` + سطرين التطبيق والإصدار في `diag`)
 
 آخر تحديث: 27-12-2026 — v2.12.0 (Shopify Admin API `2026-01` → `2026-10` — رقم الإصدار بس)
 
